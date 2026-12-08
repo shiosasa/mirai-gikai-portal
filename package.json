@@ -7,9 +7,11 @@
     "build": "next build",
     "start": "next start --port 3005",
     "lint": "next lint",
-    "test": "node --test src/lib/new-listing.test.ts src/components/japan-map.test.ts src/lib/sort-sites.test.ts",
+    "test": "node --test src/lib/new-listing.test.ts src/components/japan-map.test.ts src/lib/sort-sites.test.ts src/lib/broken-links.test.ts",
     "search:candidates": "node scripts/search-candidates.mjs",
-    "search:candidates:dry": "node scripts/search-candidates.mjs --dry-run"
+    "search:candidates:dry": "node scripts/search-candidates.mjs --dry-run",
+    "check:broken-links": "node scripts/check-broken-links.mjs",
+    "check:broken-links:dry": "node scripts/check-broken-links.mjs --dry-run"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",

@@ -1,0 +1,62 @@
+name: Check Broken Links
+
+on:
+  schedule:
+    # 毎日 日本時間 午前9:00 (UTC 0:00) に自動実行
+    - cron: '0 0 * * *'
+  # GitHub上のWeb画面から手動でいつでも即時実行可能
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'ドライラン（DBや状態ファイルを更新せず動作確認のみ行う場合はチェック）'
+        type: boolean
+        default: false
+
+jobs:
+  check-broken-links:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Broken Link Check
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          NOTIFICATION_WEBHOOK_URL: ${{ secrets.NOTIFICATION_WEBHOOK_URL }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            echo "Running in DRY-RUN mode..."
+            node scripts/check-broken-links.mjs --dry-run
+          else
+            node scripts/check-broken-links.mjs
+          fi
+
+      - name: Commit updated link check state
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        run: |
+          if [ -n "$(git status --porcelain data/link-check-state.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/link-check-state.json
+            git commit -m "chore: update broken link check state [skip ci]"
+            git push
+          else
+            echo "No link check state changes."
+          fi
