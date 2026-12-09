@@ -1,1 +1,8 @@
-{}
+{
+  "kanagawa-pref": {
+    "firstBrokenAt": "2026-12-09T00:22:37.035Z",
+    "lastCheckedAt": "2026-12-09T00:22:37.035Z",
+    "lastReason": "HTTP 404",
+    "notifiedAt": null
+  }
+}
