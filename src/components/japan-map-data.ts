@@ -238,9 +238,9 @@ export const REGIONS: RegionDef[] = [
     borderColor: "#7e22ce",
     textColor: "#581c87",
     rects: [
-      { prefecture: "福岡県", x: 26, y: 501, w: 40, h: 40 },  // 福岡
-      { prefecture: "佐賀県", x: 72, y: 501, w: 39, h: 40 },  // 佐賀
-      { prefecture: "大分県", x: 117, y: 501, w: 40, h: 40 }, // 大分
+      { prefecture: "佐賀県", x: 26, y: 501, w: 40, h: 40 },  // 佐賀（北西）
+      { prefecture: "福岡県", x: 72, y: 501, w: 39, h: 40 },  // 福岡（北中央）
+      { prefecture: "大分県", x: 117, y: 501, w: 40, h: 40 }, // 大分（北東）
       { prefecture: "長崎県", x: 26, y: 547, w: 40, h: 39 },  // 長崎
       { prefecture: "熊本県", x: 72, y: 547, w: 40, h: 39 },  // 熊本
       { prefecture: "宮崎県", x: 117, y: 547, w: 40, h: 85 }, // 宮崎（縦長2マス分）
