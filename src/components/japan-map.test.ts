@@ -4,6 +4,7 @@ import {
   REGIONS,
   countSitesByPrefecture,
   formatPrefectureCountLabel,
+  formatShortPrefectureName,
   getPrefectureTileVisual,
 } from "./japan-map-data.ts";
 
@@ -29,6 +30,13 @@ test("countSitesByPrefecture: 都道府県ごとの件数を集計する", () =>
 test("formatPrefectureCountLabel: 都道府県名（〇件）を返す", () => {
   assert.equal(formatPrefectureCountLabel("大分県", 2), "大分県（2件）");
   assert.equal(formatPrefectureCountLabel("沖縄県", 0), "沖縄県（0件）");
+});
+
+test("formatShortPrefectureName: 短縮表記を返す", () => {
+  assert.equal(formatShortPrefectureName("北海道"), "北海道");
+  assert.equal(formatShortPrefectureName("東京都"), "東京");
+  assert.equal(formatShortPrefectureName("京都府"), "京都");
+  assert.equal(formatShortPrefectureName("大分県"), "大分");
 });
 
 test("getPrefectureTileVisual: 件数と選択状態に応じて濃淡・強調を切り替える", () => {

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import {
   REGIONS,
   formatPrefectureCountLabel,
+  formatShortPrefectureName,
   getPrefectureTileVisual,
 } from "./japan-map-data";
 
@@ -134,6 +135,13 @@ export function JapanMap({
                   rect.prefecture,
                   count
                 );
+                const shortName = formatShortPrefectureName(rect.prefecture);
+                const fontSize =
+                  rect.prefecture === "北海道"
+                    ? "15px"
+                    : shortName.length >= 3 && rect.w < 50
+                      ? "9.5px"
+                      : "11px";
 
                 const handleTogglePref = () => {
                   onSelectPrefecture(isPrefSelected ? "すべて" : rect.prefecture);
@@ -176,13 +184,30 @@ export function JapanMap({
                       y={rect.y}
                       width={rect.w}
                       height={rect.h}
-                      rx={3}
+                      rx={5}
                       fill={visual.fill}
                       fillOpacity={visual.fillOpacity}
                       stroke={visual.stroke}
                       strokeWidth={visual.strokeWidth}
                       className="transition-all duration-150"
                     />
+                    {/* タイル内の都道府県名 */}
+                    <text
+                      x={rect.x + rect.w / 2}
+                      y={rect.y + rect.h / 2}
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fill={isPrefSelected ? "#ffffff" : "#0f172a"}
+                      fillOpacity={
+                        isPrefSelected || count > 0 || isRegionHighlighted || isHovered
+                          ? 1
+                          : 0.6
+                      }
+                      className="font-bold pointer-events-none select-none"
+                      style={{ fontSize }}
+                    >
+                      {shortName}
+                    </text>
                   </g>
                 );
               });

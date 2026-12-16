@@ -36,6 +36,14 @@ export function countSitesByPrefecture(
 }
 
 /**
+ * タイル内表示向けに末尾の「都・府・県」を除いた短縮名を生成する。
+ */
+export function formatShortPrefectureName(prefecture: string): string {
+  if (prefecture === "北海道") return "北海道";
+  return prefecture.replace(/[都府県]$/, "");
+}
+
+/**
  * ツールチップやラベル向けの「都道府県名（〇件）」文字列を生成する。
  */
 export function formatPrefectureCountLabel(
@@ -186,12 +194,12 @@ export const REGIONS: RegionDef[] = [
     borderColor: "#be185d",
     textColor: "#831843",
     rects: [
-      { prefecture: "京都府", x: 324, y: 457, w: 38, h: 39 }, // 京都
-      { prefecture: "滋賀県", x: 371, y: 458, w: 38, h: 38 }, // 滋賀
-      { prefecture: "三重県", x: 417, y: 457, w: 37, h: 39 }, // 三重
-      { prefecture: "兵庫県", x: 324, y: 503, w: 37, h: 37 }, // 兵庫
-      { prefecture: "大阪府", x: 371, y: 503, w: 37, h: 36 }, // 大阪
-      { prefecture: "奈良県", x: 418, y: 503, w: 36, h: 36 }, // 奈良
+      { prefecture: "兵庫県", x: 324, y: 457, w: 38, h: 39 }, // 兵庫（北西・中国地方隣）
+      { prefecture: "京都府", x: 371, y: 458, w: 38, h: 38 }, // 京都（北中央）
+      { prefecture: "滋賀県", x: 417, y: 457, w: 37, h: 39 }, // 滋賀（北東・福井の下）
+      { prefecture: "大阪府", x: 324, y: 503, w: 37, h: 37 }, // 大阪（南西）
+      { prefecture: "奈良県", x: 371, y: 503, w: 37, h: 36 }, // 奈良（南中央）
+      { prefecture: "三重県", x: 418, y: 503, w: 36, h: 36 }, // 三重（南東・愛知の西）
       { prefecture: "和歌山県", x: 326, y: 548, w: 80, h: 36 }, // 和歌山（横長2マス分）
     ],
     center: { x: 371, y: 503 },
