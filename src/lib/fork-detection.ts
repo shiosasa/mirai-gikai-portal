@@ -1,6 +1,11 @@
 export const TEMPLATE_FORK_SOURCES = [
   "team-mirai/mirai-gikai",
   "shiosasa/mirai-gikai-template",
+  "bakumon1107/mirai-gikai-fukuoka-pref",
+  "bakumon1107/mirai-gikai-akitakata-city",
+  "Suuuisui/mirai-gikai-tagawa",
+  "shiosasa/mirai-gikai-oitacity",
+  "shiosasa/mirai-gikai-oitapref",
 ] as const;
 
 export type GitHubRepoItem = {
@@ -21,21 +26,32 @@ export type GitHubRepoItem = {
  * フォーク元GitHubリポジトリURLの形式を検証する純粋関数。
  */
 export function isValidGitHubRepoUrl(rawUrl: string): boolean {
+  return extractGitHubRepoFullName(rawUrl) !== null;
+}
+
+/**
+ * GitHub リポジトリ URL から "owner/repo" を抽出する純粋関数。
+ */
+export function extractGitHubRepoFullName(rawUrl: string): string | null {
   const trimmed = rawUrl.trim();
-  if (!trimmed) return false;
+  if (!trimmed) return null;
   try {
     const parsed = new URL(trimmed);
     if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-      return false;
+      return null;
     }
     const host = parsed.hostname.toLowerCase();
     if (host !== "github.com" && host !== "www.github.com") {
-      return false;
+      return null;
     }
     const segments = parsed.pathname.split("/").filter(Boolean);
-    return segments.length >= 2;
+    if (segments.length < 2) return null;
+    const owner = segments[0];
+    const repo = segments[1].replace(/\.git$/i, "");
+    if (!owner || !repo) return null;
+    return `${owner}/${repo}`;
   } catch {
-    return false;
+    return null;
   }
 }
 

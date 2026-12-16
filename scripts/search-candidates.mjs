@@ -11,6 +11,7 @@ import fs from "node:fs";
 import {
   TEMPLATE_FORK_SOURCES,
   collectForkRepositories,
+  extractGitHubRepoFullName,
 } from "../src/lib/fork-detection.ts";
 
 // 実行オプション
@@ -194,7 +195,7 @@ function detectLocation(repoName, description) {
 /**
  * GitHub API (Forks API) で本家・派生テンプレートおよび孫フォークを再帰取得
  */
-async function searchGitHubRepositories() {
+async function searchGitHubRepositories(additionalSeeds = []) {
   const headers = {
     Accept: "application/vnd.github.v3+json",
     "User-Agent": "mirai-gikai-portal-search-bot",
@@ -203,12 +204,22 @@ async function searchGitHubRepositories() {
     headers.Authorization = `Bearer ${githubToken}`;
   }
 
+  const seedSet = new Map();
+  for (const seed of [...TEMPLATE_FORK_SOURCES, ...additionalSeeds]) {
+    if (!seed) continue;
+    const key = seed.toLowerCase();
+    if (!seedSet.has(key)) {
+      seedSet.set(key, seed);
+    }
+  }
+  const allSeeds = [...seedSet.values()];
+
   console.log(
-    `[GitHub Forks API] 対象起点リポジトリ: ${TEMPLATE_FORK_SOURCES.join(", ")}`
+    `[GitHub Forks API] 対象起点リポジトリ (${allSeeds.length}件): ${allSeeds.join(", ")}`
   );
 
   const repos = await collectForkRepositories(
-    TEMPLATE_FORK_SOURCES,
+    allSeeds,
     async (repoFullName, page) => {
       const url = `https://api.github.com/repos/${repoFullName}/forks?sort=newest&per_page=100&page=${page}`;
       console.log(`[GitHub Forks API] 取得中: ${repoFullName} (page=${page})`);
@@ -236,6 +247,7 @@ async function getExistingExclusionSets(supabase) {
   const excludedUrls = new Set();
   const excludedRepos = new Set();
   const excludedNames = new Set();
+  const registeredRepoSeeds = new Set();
 
   // 1. オフラインの初期データ（src/data/sites.ts）から除外URLを収集
   try {
@@ -262,7 +274,11 @@ async function getExistingExclusionSets(supabase) {
     if (!sitesErr && sites) {
       for (const s of sites) {
         if (s.url) excludedUrls.add(normalizeUrl(s.url));
-        if (s.github_url) excludedUrls.add(normalizeUrl(s.github_url));
+        if (s.github_url) {
+          excludedUrls.add(normalizeUrl(s.github_url));
+          const fullName = extractGitHubRepoFullName(s.github_url);
+          if (fullName) registeredRepoSeeds.add(fullName);
+        }
         if (s.author_social_url) excludedUrls.add(normalizeUrl(s.author_social_url));
         if (s.site_name) excludedNames.add(s.site_name.trim());
       }
@@ -287,7 +303,12 @@ async function getExistingExclusionSets(supabase) {
     }
   }
 
-  return { excludedUrls, excludedRepos, excludedNames };
+  return {
+    excludedUrls,
+    excludedRepos,
+    excludedNames,
+    registeredRepoSeeds: [...registeredRepoSeeds],
+  };
 }
 
 /**
@@ -307,11 +328,16 @@ async function main() {
   }
 
   // 1. 既存の登録・申請済みURLリストを取得
-  const { excludedUrls, excludedRepos, excludedNames } = await getExistingExclusionSets(supabase);
+  const {
+    excludedUrls,
+    excludedRepos,
+    excludedNames,
+    registeredRepoSeeds,
+  } = await getExistingExclusionSets(supabase);
   console.log(`[除外リスト] 登録・申請済みURL: ${excludedUrls.size} 件, リポジトリ: ${excludedRepos.size} 件, サイト名: ${excludedNames.size} 件`);
 
-  // 2. GitHubから候補リポジトリを検索
-  const repos = await searchGitHubRepositories();
+  // 2. GitHubから候補リポジトリを検索（テンプレート起点 + 登録済みサイトのgithub_url起点）
+  const repos = await searchGitHubRepositories(registeredRepoSeeds);
   console.log(`[GitHub API] 合計 ${repos.length} 件のリポジトリを検知・検証開始`);
 
   const newCandidates = [];
