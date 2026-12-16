@@ -89,3 +89,16 @@ test("各地方・地域のブロック数が正しい", () => {
   assert.equal(countByName["九州"], 7, "九州: 7県");
   assert.equal(countByName["沖縄"], 1, "沖縄: 1県");
 });
+
+test("同じ地方ブロックに属する地域は同じカラーが設定されている", () => {
+  const colorByRegionId = new Map<string, Set<string>>();
+  for (const region of REGIONS) {
+    if (!colorByRegionId.has(region.id)) {
+      colorByRegionId.set(region.id, new Set());
+    }
+    colorByRegionId.get(region.id)?.add(region.color);
+  }
+  for (const [id, colors] of colorByRegionId.entries()) {
+    assert.equal(colors.size, 1, `${id} のカラーが統一されていること`);
+  }
+});

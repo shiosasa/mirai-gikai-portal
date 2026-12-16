@@ -130,11 +130,11 @@ export const REGIONS: RegionDef[] = [
   {
     id: "北海道・東北", // 東北 (6県)
     name: "東北",
-    color: "#86efac",        // 薄緑
-    hoverColor: "#4ade80",
-    selectedColor: "#16a34a",
-    borderColor: "#15803d",
-    textColor: "#14532d",
+    color: "#7dd3fc",        // 水色（北海道・東北と統一）
+    hoverColor: "#38bdf8",
+    selectedColor: "#0284c7",
+    borderColor: "#0369a1",
+    textColor: "#082f49",
     rects: [
       { prefecture: "青森県", x: 552, y: 181, w: 86, h: 40 }, // 青森（横長2マス分）
       { prefecture: "秋田県", x: 552, y: 227, w: 40, h: 40 }, // 秋田
@@ -224,11 +224,11 @@ export const REGIONS: RegionDef[] = [
   {
     id: "中国・四国", // 四国 (4県)
     name: "四国",
-    color: "#bef264",        // 黄緑
-    hoverColor: "#a3e635",
-    selectedColor: "#65a30d",
-    borderColor: "#4d7c0f",
-    textColor: "#365314",
+    color: "#93c5fd",        // 青（中国・四国と統一）
+    hoverColor: "#60a5fa",
+    selectedColor: "#2563eb",
+    borderColor: "#1d4ed8",
+    textColor: "#1e3a8a",
     rects: [
       { prefecture: "愛媛県", x: 207, y: 572, w: 40, h: 40 }, // 愛媛
       { prefecture: "香川県", x: 253, y: 572, w: 40, h: 40 }, // 香川
@@ -259,11 +259,11 @@ export const REGIONS: RegionDef[] = [
   {
     id: "九州・沖縄", // 沖縄 (1県)
     name: "沖縄",
-    color: "#fed7aa",        // オレンジ
-    hoverColor: "#fdba74",
-    selectedColor: "#ea580c",
-    borderColor: "#c2410c",
-    textColor: "#7c2d12",
+    color: "#d8b4fe",        // 紫（九州・沖縄と統一）
+    hoverColor: "#c084fc",
+    selectedColor: "#9333ea",
+    borderColor: "#7e22ce",
+    textColor: "#581c87",
     rects: [
       { prefecture: "沖縄県", x: 46, y: 377, w: 39, h: 39 }, // 沖縄（枠内）
     ],
