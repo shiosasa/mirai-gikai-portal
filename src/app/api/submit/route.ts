@@ -1,4 +1,5 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
+import { isValidGitHubRepoUrl } from "@/lib/fork-detection";
 
 export async function POST(req: NextRequest) {
   try {
@@ -6,16 +7,14 @@ export async function POST(req: NextRequest) {
 
     const {
       reportType = "new",
-      recommendationType = "self",
       prefecture,
       municipality,
       siteName,
       url,
+      githubUrl,
       authorName,
       authorSocialUrl,
-      description,
       features,
-      genres,
       governanceType,
       region,
       reporterName,
@@ -23,7 +22,6 @@ export async function POST(req: NextRequest) {
       brokenDetail,
     } = body;
 
-    // バリデーション
     if (reportType === "broken") {
       if (!siteName || !brokenDetail) {
         return NextResponse.json(
@@ -32,9 +30,12 @@ export async function POST(req: NextRequest) {
         );
       }
     } else {
-      if (!prefecture || !siteName || !url) {
+      if (!prefecture || !siteName || !url || !githubUrl) {
         return NextResponse.json(
-          { error: "必須項目（都道府県・サイト名・URL）が入力されていません" },
+          {
+            error:
+              "必須項目（サイト名・サイトURL・対象自治体・GitHubリポジトリURL）が入力されていません",
+          },
           { status: 400 }
         );
       }
@@ -43,46 +44,31 @@ export async function POST(req: NextRequest) {
         new URL(url);
       } catch {
         return NextResponse.json(
-          { error: "有効なURLを入力してください" },
+          { error: "有効なサイトURLを入力してください" },
+          { status: 400 }
+        );
+      }
+
+      if (!isValidGitHubRepoUrl(githubUrl)) {
+        return NextResponse.json(
+          {
+            error:
+              "有効なフォーク元のGitHubリポジトリURL（例: https://github.com/owner/repo）を入力してください",
+          },
           { status: 400 }
         );
       }
     }
 
     const featureList: string[] = Array.isArray(features) ? features : [];
-    const cleanDescription = description || siteName;
     const submissionGenres = Array.from(
       new Set(["Webアプリ", ...featureList])
     );
 
-    const submission = {
-      id: `submission-${Date.now()}`,
-      reportType,
-      recommendationType,
-      prefecture: prefecture || null,
-      municipality: municipality || prefecture || null,
-      governanceType: governanceType || "市区",
-      region: region || "関東",
-      siteName,
-      url: url || null,
-      authorName: authorName || (recommendationType === "self" ? "開発者本人" : "推薦"),
-      authorSocialUrl: authorSocialUrl || null,
-      description: cleanDescription,
-      features: featureList,
-      genres: submissionGenres,
-      reporterName: reporterName || (recommendationType === "self" ? "自薦" : "他薦"),
-      reporterContact: reporterContact || null,
-      brokenDetail: brokenDetail || null,
-      submittedAt: new Date().toISOString(),
-    };
-
-    console.log("【地方版みらい議会 フォーム送信を受付】", JSON.stringify(submission, null, 2));
-
-    // Supabaseが設定されている場合は portal_submissions に保存
     const { getSupabaseClient } = await import("@/lib/supabase");
     const supabase = getSupabaseClient();
     if (supabase) {
-      const { error: dbError } = await supabase.from("portal_submissions").insert({
+      const insertPayload = {
         report_type: reportType,
         prefecture: prefecture || null,
         municipality: municipality || prefecture || null,
@@ -90,53 +76,35 @@ export async function POST(req: NextRequest) {
         region: region || "関東",
         site_name: siteName,
         url: url || null,
-        author_name: submission.authorName,
+        github_url: githubUrl ? String(githubUrl).trim() : null,
+        author_name: authorName || "開発者・運営者本人",
         author_social_url: authorSocialUrl || null,
-        description: cleanDescription,
+        description: null,
         genres: submissionGenres,
-        reporter_name: submission.reporterName,
-        reporter_contact: reporterContact || null,
+        reporter_name: reporterName || "自薦",
+        reporter_contact: reporterContact || (githubUrl ? String(githubUrl).trim() : null),
         broken_detail: brokenDetail || null,
         status: "pending",
-      });
+      };
+
+      const { error: dbError } = await supabase
+        .from("portal_submissions")
+        .insert(insertPayload);
 
       if (dbError) {
         console.error("Supabase insert error:", dbError);
+        return NextResponse.json(
+          { error: "データベースへの保存に失敗しました" },
+          { status: 500 }
+        );
       }
     }
 
-    // Webhook通知（Discord / Slack など）
-    const webhookUrl = process.env.NOTIFICATION_WEBHOOK_URL;
-    if (webhookUrl) {
-      const typeLabel =
-        reportType === "broken"
-          ? "⚠️ リンク切れ・閉鎖の報告"
-          : reportType === "update"
-          ? "✏️ 掲載情報の変更・修正連絡"
-          : `✨ 掲載申請（${recommendationType === "self" ? "自薦" : "他薦"}）`;
-
-      try {
-        await fetch(webhookUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            content: `📢 **地方版みらい議会【${typeLabel}】が届きました！**\n**対象サイト**: ${siteName}\n**URL**: ${url || "未記入"}\n**地域**: ${prefecture || ""} ${municipality || ""}\n**特徴タグ**: ${featureList.join("、") || "なし"}\n**申請区分**: ${recommendationType === "self" ? "自薦" : "他薦"}`,
-          }),
-        });
-      } catch (err) {
-        console.error("Webhook notification error:", err);
-      }
-    }
-
-    return NextResponse.json({
-      success: true,
-      message: "送信を受け付けました",
-      data: submission,
-    });
-  } catch (err: any) {
-    console.error("Submit API error:", err);
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("Submit API Error:", error);
     return NextResponse.json(
-      { error: "サーバーエラーが発生しました" },
+      { error: "リクエストの処理に失敗しました" },
       { status: 500 }
     );
   }

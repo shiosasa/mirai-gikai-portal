@@ -33,7 +33,7 @@ export function PortalAbout() {
             「みらい議会」は、政党チームみらいが運営する、国会を分かりやすく伝えるプラットフォームです。
           </p>
           <p>
-            このリンク集に載せる地方版は、チームみらいの理念に共感し、本家のコードを継承して開発したもの、あるいは本家を模して作成したサイトです。しおぱん（となりの政治）は、この定義に沿うサイトだけを掲載します。
+            このリンク集に載せる地方版は、本家「みらい議会」のGitHubリポジトリ（または本家をベースに地方版向けにカスタマイズされた派生テンプレートリポジトリ）をフォークして開発・運営されている、シビックテックや地域有志等によるインディペンデントなプロジェクトのみを対象としています。しおぱん（となりの政治）は、この基準に沿うサイトを掲載します。
           </p>
           <p>
             各サイトの内容と運用の責任は、そのサイトの開発者・管理者が持ちます。このリンク集は紹介のための非公式な一覧で、チームみらいや本家の公式サイトではありません。国会を伝える本家は、地方議会の検索やリンク集には載せず、下の別リンクから開いてください。
@@ -46,7 +46,7 @@ export function PortalAbout() {
         <summary className="cursor-pointer list-none font-bold text-slate-800 flex items-center justify-between">
           <span className="flex items-center gap-2 text-emerald-950 font-bold">
             <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
-            【掲載基準】地方版みらい議会のマスト条件・勘案条件
+            【掲載基準】地方版みらい議会の掲載条件
           </span>
           <ChevronDown className="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform shrink-0" />
         </summary>

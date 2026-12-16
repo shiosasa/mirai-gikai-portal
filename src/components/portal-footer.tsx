@@ -21,7 +21,7 @@ export function PortalFooter() {
             rel="noopener noreferrer"
             className="hover:text-emerald-400 underline flex items-center gap-1"
           >
-            となりの政治（運営者サイト）
+            お問い合わせは「となりの政治（しおぱん）」へ
             <ExternalLink className="w-3 h-3" />
           </a>
           <a

@@ -2,6 +2,7 @@ import React from "react";
 import { MiraiGikaiSite, FeatureTag } from "@/types/portal";
 import { localAreaLabel } from "@/lib/site-filters";
 import { getSiteFeatures } from "@/lib/sort-sites";
+import { resolveSiteDescription } from "@/lib/site-description";
 import { ExternalLink, MapPin, User, Sparkles, Pin } from "lucide-react";
 
 const FEATURE_TAG_STYLES: Record<
@@ -56,6 +57,11 @@ export function SiteCard({ site }: { site: MiraiGikaiSite }) {
   const isOita = site.id === "oita-city";
   const classification = localAreaLabel(site);
   const features = getSiteFeatures(site);
+  const resolvedDescription = resolveSiteDescription({
+    description: site.description,
+    municipality: site.municipality,
+    tags: features,
+  });
 
   return (
     <article
@@ -122,7 +128,7 @@ export function SiteCard({ site }: { site: MiraiGikaiSite }) {
 
         {/* 紹介文 */}
         <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
-          {site.description}
+          {resolvedDescription}
         </p>
 
         {/* 5つの特徴タグ */}
