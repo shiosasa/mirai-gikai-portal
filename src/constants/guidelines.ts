@@ -42,6 +42,16 @@ export const LISTING_GUIDELINES = {
     ],
     tags: FEATURE_TAGS,
   },
+
+  /** 自動収集・検出の仕組み */
+  discoveryMethod: {
+    title: "掲載サイトの収集方法・基準",
+    points: [
+      "本家「みらい議会」（team-mirai/mirai-gikai）、派生テンプレート（shiosasa/mirai-gikai-template）、および登録済みの地方版リポジトリを起点に、GitHub API でフォーク・孫フォーク（波及して派生したリポジトリ）を再帰的に自動検出しています。",
+      "検出されたリポジトリのうち、公開URLが確認でき、上記の掲載基準を満たすものを運営確認のうえ順次掲載しています。",
+      "テンプレート利用（Use this template）やクローン再プッシュ等で GitHub 上のフォーク紐付けがない場合や、リポジトリに公開URLが未設定の場合は自動検出されないため、掲載申請フォーム（自薦）よりフォーク元 GitHub リポジトリ URL を添えてご申請ください。",
+    ],
+  },
 } as const;
 
 export type MustCondition =

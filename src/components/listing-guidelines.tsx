@@ -1,5 +1,5 @@
 import React from "react";
-import { CheckCircle2, ExternalLink } from "lucide-react";
+import { CheckCircle2, ExternalLink, GitFork } from "lucide-react";
 import { CONTACT_INFO, LISTING_GUIDELINES } from "@/constants/guidelines";
 
 export function ListingGuidelines({ className = "" }: { className?: string }) {
@@ -41,6 +41,19 @@ export function ListingGuidelines({ className = "" }: { className?: string }) {
             </span>
           ))}
         </div>
+      </div>
+
+      {/* 収集方法・基準 */}
+      <div className="space-y-2 pt-3 border-t border-emerald-200/50">
+        <h3 className="font-bold text-emerald-900 flex items-center gap-1.5 text-sm sm:text-base">
+          <GitFork className="w-4 h-4 text-emerald-600 shrink-0" />
+          {LISTING_GUIDELINES.discoveryMethod.title}
+        </h3>
+        <ul className="list-disc pl-5 space-y-1.5 text-xs text-slate-600 leading-relaxed">
+          {LISTING_GUIDELINES.discoveryMethod.points.map((point) => (
+            <li key={point}>{point}</li>
+          ))}
+        </ul>
       </div>
 
       {/* お問い合わせ導線 */}
