@@ -2,8 +2,21 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   collectForkRepositories,
+  extractGitHubRepoFullName,
   isValidGitHubRepoUrl,
 } from "./fork-detection.ts";
+
+test("extractGitHubRepoFullName: owner/repoを正しく抽出する", () => {
+  assert.equal(
+    extractGitHubRepoFullName("https://github.com/bakumon1107/mirai-gikai-fukuoka-pref/"),
+    "bakumon1107/mirai-gikai-fukuoka-pref"
+  );
+  assert.equal(
+    extractGitHubRepoFullName("https://github.com/shiosasa/mirai-gikai-template.git"),
+    "shiosasa/mirai-gikai-template"
+  );
+  assert.equal(extractGitHubRepoFullName("https://github.com/shiosasa"), null);
+});
 
 test("isValidGitHubRepoUrl: GitHubリポジトリURLのみtrueを返す", () => {
   assert.equal(
