@@ -169,11 +169,11 @@ export const REGIONS: RegionDef[] = [
       { prefecture: "富山県", x: 462, y: 364, w: 39, h: 40 }, // 富山
       { prefecture: "新潟県", x: 507, y: 364, w: 40, h: 40 }, // 新潟
       { prefecture: "福井県", x: 416, y: 410, w: 40, h: 40 }, // 福井
-      { prefecture: "長野県", x: 462, y: 410, w: 39, h: 85 }, // 長野（縦長2マス分）
-      { prefecture: "山梨県", x: 507, y: 410, w: 40, h: 85 }, // 山梨（縦長2マス分）
-      { prefecture: "岐阜県", x: 462, y: 501, w: 39, h: 40 }, // 岐阜
-      { prefecture: "静岡県", x: 507, y: 501, w: 40, h: 40 }, // 静岡
-      { prefecture: "愛知県", x: 507, y: 547, w: 40, h: 37 }, // 愛知
+      { prefecture: "岐阜県", x: 462, y: 410, w: 39, h: 85 }, // 岐阜（縦長2マス分）
+      { prefecture: "長野県", x: 507, y: 410, w: 40, h: 85 }, // 長野（縦長2マス分）
+      { prefecture: "愛知県", x: 462, y: 501, w: 39, h: 40 }, // 愛知
+      { prefecture: "山梨県", x: 507, y: 501, w: 40, h: 40 }, // 山梨
+      { prefecture: "静岡県", x: 507, y: 547, w: 40, h: 37 }, // 静岡
     ],
     center: { x: 491, y: 455 },
   },
