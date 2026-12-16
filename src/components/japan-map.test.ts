@@ -1,13 +1,69 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { REGIONS } from "./japan-map-data.ts";
+import {
+  REGIONS,
+  countSitesByPrefecture,
+  formatPrefectureCountLabel,
+  getPrefectureTileVisual,
+} from "./japan-map-data.ts";
 
-test("47都道府県すべてのブロックが存在する", () => {
-  const totalRects = REGIONS.reduce(
-    (sum, region) => sum + region.rects.length,
-    0,
+test("47都道府県すべてのブロックが存在し、重複がない", () => {
+  const prefectures = REGIONS.flatMap((region) =>
+    region.rects.map((rect) => rect.prefecture)
   );
-  assert.equal(totalRects, 47, "全国47都道府県のブロックが存在すること");
+  assert.equal(prefectures.length, 47, "全国47都道府県のブロックが存在すること");
+  assert.equal(new Set(prefectures).size, 47, "都道府県名に重複がないこと");
+});
+
+test("countSitesByPrefecture: 都道府県ごとの件数を集計する", () => {
+  const counts = countSitesByPrefecture([
+    { prefecture: "大分県" },
+    { prefecture: "大分県" },
+    { prefecture: "東京都" },
+    { prefecture: "" },
+    { prefecture: null },
+  ]);
+  assert.deepEqual(counts, { 大分県: 2, 東京都: 1 });
+});
+
+test("formatPrefectureCountLabel: 都道府県名（〇件）を返す", () => {
+  assert.equal(formatPrefectureCountLabel("大分県", 2), "大分県（2件）");
+  assert.equal(formatPrefectureCountLabel("沖縄県", 0), "沖縄県（0件）");
+});
+
+test("getPrefectureTileVisual: 件数と選択状態に応じて濃淡・強調を切り替える", () => {
+  const region = {
+    color: "#d8b4fe",
+    hoverColor: "#c084fc",
+    selectedColor: "#9333ea",
+  };
+
+  const zero = getPrefectureTileVisual({
+    count: 0,
+    isSelected: false,
+    isRegionHighlighted: false,
+    isHovered: false,
+    region,
+  });
+  const two = getPrefectureTileVisual({
+    count: 2,
+    isSelected: false,
+    isRegionHighlighted: false,
+    isHovered: false,
+    region,
+  });
+  const selected = getPrefectureTileVisual({
+    count: 1,
+    isSelected: true,
+    isRegionHighlighted: false,
+    isHovered: false,
+    region,
+  });
+
+  assert.ok(zero.fillOpacity < two.fillOpacity);
+  assert.equal(selected.fill, region.selectedColor);
+  assert.equal(selected.fillOpacity, 1);
+  assert.ok(selected.strokeWidth > two.strokeWidth);
 });
 
 test("各地方・地域のブロック数が正しい", () => {

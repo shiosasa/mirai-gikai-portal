@@ -1,21 +1,32 @@
 "use client";
 
 import React, { useState } from "react";
-import { RegionCategory } from "@/types/portal";
-import { REGIONS } from "./japan-map-data";
+import {
+  REGIONS,
+  formatPrefectureCountLabel,
+  getPrefectureTileVisual,
+} from "./japan-map-data";
 
 type JapanMapProps = {
   selectedRegion: string;
+  selectedPrefecture: string;
   onSelectRegion: (region: string) => void;
+  onSelectPrefecture: (prefecture: string) => void;
   siteCounts: Record<string, number>;
+  prefectureCounts: Record<string, number>;
 };
 
 export function JapanMap({
   selectedRegion,
+  selectedPrefecture,
   onSelectRegion,
+  onSelectPrefecture,
   siteCounts,
+  prefectureCounts,
 }: JapanMapProps) {
-  const [hoveredRegion, setHoveredRegion] = useState<string | null>(null);
+  const [hoveredPrefecture, setHoveredPrefecture] = useState<string | null>(
+    null
+  );
 
   // 凡例リスト
   const LEGEND_ITEMS = [
@@ -27,6 +38,23 @@ export function JapanMap({
     { label: "九州・沖縄", color: "#d8b4fe", sub: "福岡・大分・沖縄など" },
   ];
 
+  const isAllSelected =
+    selectedRegion === "すべて" && selectedPrefecture === "すべて";
+
+  const activeTooltipLabel = hoveredPrefecture
+    ? formatPrefectureCountLabel(
+        hoveredPrefecture,
+        prefectureCounts[hoveredPrefecture] ?? 0
+      )
+    : selectedPrefecture !== "すべて"
+      ? `選択中: ${formatPrefectureCountLabel(
+          selectedPrefecture,
+          prefectureCounts[selectedPrefecture] ?? 0
+        )}`
+      : selectedRegion !== "すべて"
+        ? `地方選択中: ${selectedRegion}（${siteCounts[selectedRegion] ?? 0}件）`
+        : "都道府県タイルにカーソルを合わせると件数を表示します";
+
   return (
     <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
@@ -35,13 +63,17 @@ export function JapanMap({
             <span>🗾</span> 日本列島ブロックマップから探す
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            地図上の地域をクリックすると、その地域の地方版みらい議会に絞り込めます
+            左の地図は都道府県単位、右のリストは地方ブロック単位で絞り込めます
           </p>
         </div>
         <button
-          onClick={() => onSelectRegion("すべて")}
+          type="button"
+          onClick={() => {
+            onSelectRegion("すべて");
+            onSelectPrefecture("すべて");
+          }}
           className={`text-xs px-3.5 py-1.5 rounded-full border font-bold transition-all ${
-            selectedRegion === "すべて"
+            isAllSelected
               ? "bg-slate-800 text-white border-slate-800 shadow-sm"
               : "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200"
           }`}
@@ -51,8 +83,25 @@ export function JapanMap({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        {/* SVG ブロック日本地図 */}
-        <div className="lg:col-span-8 w-full max-w-[540px] mx-auto bg-slate-50/50 rounded-xl p-3 border border-slate-100">
+        {/* SVG ブロック日本地図（47都道府県タイル単位） */}
+        <div className="lg:col-span-8 w-full max-w-[540px] mx-auto bg-slate-50/50 rounded-xl p-3 border border-slate-100 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+            <span
+              className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${
+                hoveredPrefecture ||
+                selectedPrefecture !== "すべて" ||
+                selectedRegion !== "すべて"
+                  ? "bg-slate-900 text-white border-slate-900"
+                  : "bg-white text-slate-500 border-slate-200"
+              }`}
+            >
+              {activeTooltipLabel}
+            </span>
+            <span className="text-[11px] text-slate-400">
+              薄い色: 0件 / 濃い色: サイトあり
+            </span>
+          </div>
+
           <svg
             viewBox="0 0 710 680"
             className="w-full h-auto select-none"
@@ -66,107 +115,94 @@ export function JapanMap({
               strokeWidth="2"
             />
 
-            {REGIONS.map((region, idx) => {
-              const isSelected = selectedRegion === region.id;
-              const isHovered = hoveredRegion === region.id;
+            {REGIONS.map((region) => {
+              const isRegionHighlighted =
+                selectedPrefecture === "すべて" && selectedRegion === region.id;
 
-              return (
-                <g
-                  key={`${region.name}-${idx}`}
-                  className="cursor-pointer transition-all duration-150"
-                  onClick={() => onSelectRegion(isSelected ? "すべて" : region.id)}
-                  onMouseEnter={() => setHoveredRegion(region.id)}
-                  onMouseLeave={() => setHoveredRegion(null)}
-                >
-                  {/* 各ブロック（影） */}
-                  {region.rects.map((r, i) => (
+              return region.rects.map((rect) => {
+                const count = prefectureCounts[rect.prefecture] ?? 0;
+                const isPrefSelected = selectedPrefecture === rect.prefecture;
+                const isHovered = hoveredPrefecture === rect.prefecture;
+                const visual = getPrefectureTileVisual({
+                  count,
+                  isSelected: isPrefSelected,
+                  isRegionHighlighted,
+                  isHovered,
+                  region,
+                });
+                const label = formatPrefectureCountLabel(
+                  rect.prefecture,
+                  count
+                );
+
+                const handleTogglePref = () => {
+                  onSelectPrefecture(isPrefSelected ? "すべて" : rect.prefecture);
+                };
+
+                return (
+                  <g
+                    key={rect.prefecture}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={label}
+                    aria-pressed={isPrefSelected}
+                    className="cursor-pointer focus:outline-none"
+                    onClick={handleTogglePref}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        handleTogglePref();
+                      }
+                    }}
+                    onMouseEnter={() => setHoveredPrefecture(rect.prefecture)}
+                    onMouseLeave={() => setHoveredPrefecture(null)}
+                    onFocus={() => setHoveredPrefecture(rect.prefecture)}
+                    onBlur={() => setHoveredPrefecture(null)}
+                  >
+                    <title>{label}</title>
+                    {/* 影 */}
                     <rect
-                      key={`shadow-${i}`}
-                      x={r.x + 3}
-                      y={r.y + 3}
-                      width={r.w}
-                      height={r.h}
+                      x={rect.x + 3}
+                      y={rect.y + 3}
+                      width={rect.w}
+                      height={rect.h}
                       rx={3}
                       fill="#64748b"
-                      opacity={0.25}
+                      opacity={isPrefSelected || count > 0 ? 0.25 : 0.1}
                     />
-                  ))}
-
-                  {/* 各ブロック本体 */}
-                  {region.rects.map((r, i) => (
+                    {/* 都道府県タイル本体 */}
                     <rect
-                      key={`rect-${i}`}
-                      x={r.x}
-                      y={r.y}
-                      width={r.w}
-                      height={r.h}
+                      x={rect.x}
+                      y={rect.y}
+                      width={rect.w}
+                      height={rect.h}
                       rx={3}
-                      fill={
-                        isSelected
-                          ? region.selectedColor
-                          : isHovered
-                          ? region.hoverColor
-                          : region.color
-                      }
-                      stroke="#1e293b"
-                      strokeWidth={isSelected ? 2.5 : 1.5}
-                      className="transition-colors duration-150"
+                      fill={visual.fill}
+                      fillOpacity={visual.fillOpacity}
+                      stroke={visual.stroke}
+                      strokeWidth={visual.strokeWidth}
+                      className="transition-all duration-150"
                     />
-                  ))}
-
-                  {/* 地域名バッジ（白背景ピル） */}
-                  {region.name !== "北海道" && region.name !== "沖縄" && (
-                    <rect
-                      x={region.center.x - 22}
-                      y={region.center.y - 11}
-                      width={44}
-                      height={22}
-                      rx={6}
-                      fill={isSelected ? "#0f172a" : "rgba(255, 255, 255, 0.9)"}
-                      stroke={isSelected ? "#ffffff" : "#475569"}
-                      strokeWidth={1}
-                      className="pointer-events-none shadow-sm"
-                    />
-                  )}
-
-                  {/* 地域名テキスト */}
-                  <text
-                    x={region.center.x}
-                    y={region.center.y}
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                    fill={
-                      region.name === "北海道" || region.name === "沖縄"
-                        ? isSelected
-                          ? "#ffffff"
-                          : "#0f172a"
-                        : isSelected
-                        ? "#ffffff"
-                        : "#1e293b"
-                    }
-                    className="font-bold pointer-events-none"
-                    style={{
-                      fontSize: region.name === "北海道" ? "14px" : "12px",
-                      letterSpacing: "0.05em",
-                    }}
-                  >
-                    {region.name}
-                  </text>
-                </g>
-              );
+                  </g>
+                );
+              });
             })}
           </svg>
         </div>
 
-        {/* 右側の凡例・ボタンリスト */}
+        {/* 右側の凡例・地方別ボタンリスト */}
         <div className="lg:col-span-4 flex flex-col gap-2">
-          <div className="text-xs font-bold text-slate-500 mb-1">地方別リスト:</div>
+          <div className="text-xs font-bold text-slate-500 mb-1">
+            地方別リスト:
+          </div>
           {LEGEND_ITEMS.map((item) => {
-            const isSelected = selectedRegion === item.label;
+            const isSelected =
+              selectedPrefecture === "すべて" && selectedRegion === item.label;
             const count = siteCounts[item.label] ?? 0;
 
             return (
               <button
+                type="button"
                 key={item.label}
                 onClick={() => onSelectRegion(isSelected ? "すべて" : item.label)}
                 className={`flex items-center justify-between p-2.5 rounded-xl border text-xs font-bold transition-all ${
@@ -184,7 +220,9 @@ export function JapanMap({
                 </div>
                 <span
                   className={`text-[11px] px-2 py-0.5 rounded-full ${
-                    isSelected ? "bg-white/20 text-white" : "bg-white text-slate-600 border border-slate-200"
+                    isSelected
+                      ? "bg-white/20 text-white"
+                      : "bg-white text-slate-600 border border-slate-200"
                   }`}
                 >
                   {count}件
