@@ -1,15 +1,15 @@
 import React from "react";
-import { CheckCircle2, Sparkles } from "lucide-react";
-import { LISTING_GUIDELINES } from "@/constants/guidelines";
+import { CheckCircle2, ExternalLink } from "lucide-react";
+import { CONTACT_INFO, LISTING_GUIDELINES } from "@/constants/guidelines";
 
 export function ListingGuidelines({ className = "" }: { className?: string }) {
   return (
     <div className={`space-y-4 text-xs sm:text-sm ${className}`}>
-      {/* マスト条件 */}
+      {/* 必須条件 */}
       <div className="space-y-2">
         <h3 className="font-bold text-emerald-900 flex items-center gap-1.5 text-sm sm:text-base">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          【マスト条件】（すべて満たすことが必須）
+          掲載対象（2つの基準をすべて満たすことが必須）
         </h3>
         <ol className="list-decimal pl-5 space-y-2 text-slate-700 leading-relaxed">
           {LISTING_GUIDELINES.mustConditions.map((cond) => (
@@ -20,29 +20,18 @@ export function ListingGuidelines({ className = "" }: { className?: string }) {
         </ol>
       </div>
 
-      {/* 勘案条件 */}
+      {/* 対応機能タグ */}
       <div className="space-y-2 pt-3 border-t border-emerald-200/50">
         <h3 className="font-bold text-emerald-900 flex items-center gap-1.5 text-sm sm:text-base">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          【勘案条件】（以下のいずれかが備わっているか）
+          {LISTING_GUIDELINES.optionalConditions.title}
         </h3>
         <p className="text-xs text-slate-600 leading-relaxed">
-          上記の5つの特徴タグのいずれかが実装されているか、またはオープンソース等で公開されているか。
+          {LISTING_GUIDELINES.optionalConditions.items[0].text}
         </p>
-        <ul className="space-y-2 pl-1 text-slate-700 leading-relaxed">
-          {LISTING_GUIDELINES.optionalConditions.items.map((item) => (
-            <li key={item.id} className="flex items-start gap-2">
-              <span className="text-emerald-600 font-bold">•</span>
-              <div>
-                <strong className="text-slate-800">{item.category}：</strong>
-                <span>{item.text}</span>
-              </div>
-            </li>
-          ))}
-        </ul>
 
         {/* 特徴タグバッジ一覧 */}
-        <div className="pt-2 flex flex-wrap gap-1.5">
+        <div className="pt-1 flex flex-wrap gap-1.5">
           {LISTING_GUIDELINES.optionalConditions.tags.map((tag) => (
             <span
               key={tag}
@@ -52,6 +41,21 @@ export function ListingGuidelines({ className = "" }: { className?: string }) {
             </span>
           ))}
         </div>
+      </div>
+
+      {/* お問い合わせ導線 */}
+      <div className="pt-3 border-t border-emerald-200/50 text-xs text-slate-600">
+        <span>お問い合わせは「</span>
+        <a
+          href={CONTACT_INFO.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 font-semibold text-emerald-800 underline hover:text-emerald-600"
+        >
+          {CONTACT_INFO.label}
+          <ExternalLink className="w-3 h-3" />
+        </a>
+        <span>」へお願いいたします。</span>
       </div>
     </div>
   );

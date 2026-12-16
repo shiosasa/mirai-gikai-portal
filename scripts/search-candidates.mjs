@@ -8,6 +8,10 @@
 
 import { createClient } from "@supabase/supabase-js";
 import fs from "node:fs";
+import {
+  TEMPLATE_FORK_SOURCES,
+  collectForkRepositories,
+} from "../src/lib/fork-detection.ts";
 
 // 実行オプション
 const isDryRun = process.argv.includes("--dry-run");
@@ -188,16 +192,9 @@ function detectLocation(repoName, description) {
 }
 
 /**
- * GitHub Search APIでリポジトリを検索
+ * GitHub API (Forks API) で本家・派生テンプレートおよび孫フォークを再帰取得
  */
 async function searchGitHubRepositories() {
-  const queries = [
-    "mirai-gikai in:name,description",
-    "miraigikai in:name,description",
-    "\"みらい議会\" in:name,description",
-    "topic:mirai-gikai",
-  ];
-
   const headers = {
     Accept: "application/vnd.github.v3+json",
     "User-Agent": "mirai-gikai-portal-search-bot",
@@ -206,37 +203,30 @@ async function searchGitHubRepositories() {
     headers.Authorization = `Bearer ${githubToken}`;
   }
 
-  const repoMap = new Map();
+  console.log(
+    `[GitHub Forks API] 対象起点リポジトリ: ${TEMPLATE_FORK_SOURCES.join(", ")}`
+  );
 
-  for (const q of queries) {
-    try {
-      const url = `https://api.github.com/search/repositories?q=${encodeURIComponent(q)}&sort=updated&order=desc&per_page=50`;
-      console.log(`[GitHub API] 検索中: ${q}`);
+  const repos = await collectForkRepositories(
+    TEMPLATE_FORK_SOURCES,
+    async (repoFullName, page) => {
+      const url = `https://api.github.com/repos/${repoFullName}/forks?sort=newest&per_page=100&page=${page}`;
+      console.log(`[GitHub Forks API] 取得中: ${repoFullName} (page=${page})`);
       const res = await fetch(url, { headers });
-
-      // レートリミット対策で少し待機
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-
+      await new Promise((resolve) => setTimeout(resolve, 400));
       if (!res.ok) {
-        console.warn(`[GitHub API] 警告: 検索リクエスト失敗 (${res.status} ${res.statusText})`);
-        continue;
+        console.warn(
+          `[GitHub Forks API] 警告: 取得失敗 (${repoFullName} / ${res.status} ${res.statusText})`
+        );
+        return [];
       }
-
       const data = await res.json();
-      const items = data.items || [];
-      console.log(`[GitHub API] ${items.length} 件取得 (${q})`);
-
-      for (const item of items) {
-        if (!repoMap.has(item.full_name)) {
-          repoMap.set(item.full_name, item);
-        }
-      }
-    } catch (err) {
-      console.error(`[GitHub API] エラー (${q}):`, err);
+      return Array.isArray(data) ? data : [];
     }
-  }
+  );
 
-  return Array.from(repoMap.values());
+  console.log(`[GitHub Forks API] 合計 ${repos.length} 件のフォークを検出`);
+  return repos;
 }
 
 /**
@@ -268,10 +258,11 @@ async function getExistingExclusionSets(supabase) {
     // 既存サイト（portal_sites）
     const { data: sites, error: sitesErr } = await supabase
       .from("portal_sites")
-      .select("url, site_name, author_social_url");
+      .select("url, github_url, site_name, author_social_url");
     if (!sitesErr && sites) {
       for (const s of sites) {
         if (s.url) excludedUrls.add(normalizeUrl(s.url));
+        if (s.github_url) excludedUrls.add(normalizeUrl(s.github_url));
         if (s.author_social_url) excludedUrls.add(normalizeUrl(s.author_social_url));
         if (s.site_name) excludedNames.add(s.site_name.trim());
       }
@@ -280,10 +271,11 @@ async function getExistingExclusionSets(supabase) {
     // 既存申請・候補（portal_submissions - pending, approved, rejected すべて）
     const { data: subs, error: subsErr } = await supabase
       .from("portal_submissions")
-      .select("url, site_name, reporter_contact, admin_notes, status");
+      .select("url, github_url, site_name, reporter_contact, admin_notes, status");
     if (!subsErr && subs) {
       for (const sub of subs) {
         if (sub.url) excludedUrls.add(normalizeUrl(sub.url));
+        if (sub.github_url) excludedUrls.add(normalizeUrl(sub.github_url));
         if (sub.site_name) excludedNames.add(sub.site_name.trim());
         if (sub.reporter_contact) excludedUrls.add(normalizeUrl(sub.reporter_contact));
         // admin_notes に保存された repo.full_name を抽出
@@ -376,6 +368,7 @@ async function main() {
       report_type: "new",
       site_name: siteName,
       url: targetUrl,
+      github_url: repoUrl,
       prefecture: loc.prefecture,
       municipality: loc.municipality,
       governance_type: loc.governanceType,

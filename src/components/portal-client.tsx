@@ -48,7 +48,7 @@ export function PortalClient({ sites }: Props) {
         site.siteName.toLowerCase().includes(kw) ||
         site.prefecture.toLowerCase().includes(kw) ||
         site.municipality.toLowerCase().includes(kw) ||
-        site.description.toLowerCase().includes(kw) ||
+        (site.description ?? "").toLowerCase().includes(kw) ||
         site.authorName.toLowerCase().includes(kw);
 
       const matchesRegion =

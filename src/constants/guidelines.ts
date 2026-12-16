@@ -1,50 +1,43 @@
 import { FEATURE_TAGS, FeatureTag } from "@/types/portal";
 
+export const CONTACT_INFO = {
+  label: "となりの政治（しおぱん）",
+  url: "https://sites.google.com/view/tonarinoseiji/",
+} as const;
+
 /**
  * 地方版みらい議会の掲載基準ガイドライン
  */
 export const LISTING_GUIDELINES = {
   title: "地方版みらい議会 掲載基準",
   description:
-    "しおぱんの全国「地方版みらい議会」リンク集では、本家「みらい議会」を踏襲し、市民と地域政治をつなぐ健全でオープンなプラットフォームをご紹介するため、以下の掲載基準を定めています。",
+    "全国「地方版みらい議会」リンク集では、以下の2つの基準を満たすインディペンデントな地方版プロジェクトを掲載対象としています。",
 
-  /** マスト条件（すべて満たすことが必須） */
+  /** 必須条件（すべて満たすことが必須） */
   mustConditions: [
     {
-      id: "philosophy",
+      id: "forked",
       number: 1,
-      title: "理念や価値観への共感とテクノロジーの活用",
-      text: "チームみらいの理念や価値観（「手を動かす」「オープンにする」「分断を煽らない」「何事も決めつけない」など）に共感し、テクノロジーを使って「政治を身近に・分かりやすくする」ことに取り組んでいること。（あるいはそのように見える）",
+      title: "本家・派生テンプレートをフォークしたプロジェクトであること",
+      text: "本家「みらい議会」のGitHubリポジトリ（または本家をベースに地方版向けにカスタマイズされた派生テンプレートリポジトリ）をフォークして開発・運営されていること。",
     },
     {
       id: "independent",
       number: 2,
-      title: "独立したプロジェクトであること",
-      text: "自治体公式ではなく、シビックテックや地域有志による独立したプロジェクトであること。",
+      title: "シビックテック・地域有志による独立したプロジェクトであること",
+      text: "自治体や議会事務局の公式広報ではなく、シビックテックや地域有志等によるインディペンデント（自主的）なプロジェクトであること。",
     },
   ],
 
-  /** 勘案条件（以下のいずれかが備わっているか） */
+  /** 機能タグ（任意・該当するもの） */
   optionalConditions: {
-    title: "勘案条件（以下のいずれかが備わっているか）",
+    title: "対応機能タグ（任意）",
     items: [
       {
-        id: "roots_and_features",
-        category: "技術的ルーツと機能",
-        text: "本家をフォークして作られているか、或いは模して造られており「ルビ機能」「簡単・難しいの切り替え」「AIアシスタント」などが実装されていること。",
-        relatedTags: ["ルビ機能", "簡単・難しいの切り替え", "AIアシスタント"] as FeatureTag[],
-      },
-      {
-        id: "interactive",
-        category: "双方向の機能",
-        text: "「AIインタビュー」などの双方向機能を備えていること。",
-        relatedTags: ["AIインタビュー"] as FeatureTag[],
-      },
-      {
-        id: "open_source",
-        category: "オープンソース",
-        text: "開発されたコードがオープンソース（OSS）として公開・共有されていること。",
-        relatedTags: ["オープンソース"] as FeatureTag[],
+        id: "features",
+        category: "実装されている主な機能",
+        text: "「ルビ機能」「簡単・難しいの切り替え」「AIアシスタント」「AIインタビュー」「オープンソース」などの特徴をタグとして表示しています。",
+        relatedTags: FEATURE_TAGS as readonly FeatureTag[],
       },
     ],
     tags: FEATURE_TAGS,

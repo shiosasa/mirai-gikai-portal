@@ -48,9 +48,10 @@ export type MiraiGikaiSite = {
   municipality: string;      // 市区町村（例: "大分市", "世田谷区", "全国"）
   siteName: string;          // サイト・コンテンツ名
   url: string;               // リンクURL
+  githubUrl?: string;        // フォーク元GitHubリポジトリURL
   authorName: string;        // 作成者・団体名
   authorSocialUrl?: string;  // X(Twitter)などのSNSリンク
-  description: string;       // 紹介文・特徴
+  description?: string;      // 紹介文・特徴（任意）
   genres: SiteGenre[];       // 特徴タグ
   governanceType: GovernanceType;
   region: RegionCategory;
