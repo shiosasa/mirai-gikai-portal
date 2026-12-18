@@ -207,11 +207,11 @@ export const REGIONS: RegionDef[] = [
   {
     id: "中国・四国", // 中国 (5県)
     name: "中国",
-    color: "#93c5fd",        // 青
-    hoverColor: "#60a5fa",
-    selectedColor: "#2563eb",
-    borderColor: "#1d4ed8",
-    textColor: "#1e3a8a",
+    color: "#86efac",        // 緑
+    hoverColor: "#4ade80",
+    selectedColor: "#16a34a",
+    borderColor: "#15803d",
+    textColor: "#14532d",
     rects: [
       { prefecture: "山口県", x: 187, y: 456, w: 40, h: 85 }, // 山口（縦長2マス分）
       { prefecture: "島根県", x: 233, y: 456, w: 39, h: 40 }, // 島根
@@ -224,11 +224,11 @@ export const REGIONS: RegionDef[] = [
   {
     id: "中国・四国", // 四国 (4県)
     name: "四国",
-    color: "#93c5fd",        // 青（中国・四国と統一）
-    hoverColor: "#60a5fa",
-    selectedColor: "#2563eb",
-    borderColor: "#1d4ed8",
-    textColor: "#1e3a8a",
+    color: "#86efac",        // 緑（中国・四国と統一）
+    hoverColor: "#4ade80",
+    selectedColor: "#16a34a",
+    borderColor: "#15803d",
+    textColor: "#14532d",
     rects: [
       { prefecture: "愛媛県", x: 207, y: 572, w: 40, h: 40 }, // 愛媛
       { prefecture: "香川県", x: 253, y: 572, w: 40, h: 40 }, // 香川

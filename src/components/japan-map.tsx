@@ -29,15 +29,19 @@ export function JapanMap({
     null
   );
 
-  // 凡例リスト
+  // 凡例リスト（REGIONS の定義から色を取得して地図と必ず一致させる）
+  const regionColorById = new Map(REGIONS.map((r) => [r.id, r.color]));
   const LEGEND_ITEMS = [
-    { label: "北海道・東北", color: "#7dd3fc", sub: "北海道・東北地方" },
-    { label: "関東", color: "#fca5a5", sub: "東京・神奈川・千葉など" },
-    { label: "中部", color: "#fde047", sub: "愛知・静岡・岐阜など" },
-    { label: "近畿", color: "#f472b6", sub: "大阪・兵庫・京都など" },
-    { label: "中国・四国", color: "#93c5fd", sub: "広島・岡山・四国など" },
-    { label: "九州・沖縄", color: "#d8b4fe", sub: "福岡・大分・沖縄など" },
-  ];
+    { label: "北海道・東北", sub: "北海道・東北地方" },
+    { label: "関東", sub: "東京・神奈川・千葉など" },
+    { label: "中部", sub: "愛知・静岡・岐阜など" },
+    { label: "近畿", sub: "大阪・兵庫・京都など" },
+    { label: "中国・四国", sub: "広島・岡山・四国など" },
+    { label: "九州・沖縄", sub: "福岡・大分・沖縄など" },
+  ].map((item) => ({
+    ...item,
+    color: regionColorById.get(item.label as (typeof REGIONS)[number]["id"]) ?? "#cbd5e1",
+  }));
 
   const isAllSelected =
     selectedRegion === "すべて" && selectedPrefecture === "すべて";
