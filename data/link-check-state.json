@@ -1,1 +1,14 @@
-{}
+{
+  "oita-city": {
+    "firstBrokenAt": "2026-12-25T00:20:17.295Z",
+    "lastCheckedAt": "2026-12-25T00:20:17.295Z",
+    "lastReason": "HTTP 402",
+    "notifiedAt": null
+  },
+  "site-1796429310275": {
+    "firstBrokenAt": "2026-12-25T00:20:17.295Z",
+    "lastCheckedAt": "2026-12-25T00:20:17.295Z",
+    "lastReason": "HTTP 402",
+    "notifiedAt": null
+  }
+}
